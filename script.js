@@ -42,6 +42,20 @@ function initIntro() {
         music.play().catch(() => {});
     };
 
+    // dica sutil de "arraste para baixo" depois que o convite abre
+    const showScrollHint = () => {
+        const hint = document.getElementById('scroll-hint');
+        if (!hint || document.body.classList.contains('preview')) return;
+        hint.classList.add('show');
+        const hideOnScroll = () => {
+            if (window.scrollY > window.innerHeight * .5) {
+                hint.classList.remove('show');
+                window.removeEventListener('scroll', hideOnScroll);
+            }
+        };
+        window.addEventListener('scroll', hideOnScroll, { passive: true });
+    };
+
     function open() {
         if (opened) return;
         opened = true;
@@ -60,11 +74,13 @@ function initIntro() {
                 { scale: .88, autoAlpha: 0 },
                 { scale: 1, autoAlpha: 1, duration: 1.1, ease: 'power2.out' }, '-=.45')
             .to({}, { duration: 1.1 }) // pausa curtindo o envelope aberto
-            .to(intro, { autoAlpha: 0, scale: 1.06, duration: .9, ease: 'power2.inOut' });
+            .to(intro, { autoAlpha: 0, scale: 1.06, duration: .9, ease: 'power2.inOut' })
+            .add(showScrollHint); // chama a dica ao final da abertura
         } else {
             // sem GSAP: esconde direto
             intro.classList.add('hidden');
             document.body.style.overflow = '';
+            setTimeout(showScrollHint, 500);
         }
     }
 

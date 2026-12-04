@@ -80,6 +80,34 @@ section { padding: 4rem 1.5rem; position: relative; }
 }
 @keyframes hintFade { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 
+/* DICA DE SCROLL — aparece após abrir o convite e some ao descer */
+.scroll-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    white-space: nowrap;
+    font-size: .68rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--color-brown-medium);
+    background: rgba(248, 240, 224, .85);
+    padding: .5rem 1.1rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(80, 55, 30, .18);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .7s ease, visibility .7s ease;
+}
+.scroll-hint.show { opacity: 1; visibility: visible; animation: hintFade 2.4s ease-in-out infinite; }
+.scroll-hint svg { flex-shrink: 0; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
 /* ============================================================
    QUADROS (seções com arte de fundo) + conteúdo sobreposto
 ============================================================ */
