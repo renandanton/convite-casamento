@@ -8,7 +8,7 @@ const config = {
     whatsappNumber: "", // ex: "5537999999999" — deixe "" para o botão sair do site
     rsvpMessage: "Olá! Vamos confirmar nossa presença no casamento de Bárbara & Renan! 🤍",
 
-    // Links do Google Maps (cole o endereço ou coordenadas entre aspas)
+    // Links do Google Maps
     mapsCerimonia: "https://maps.google.com/?q=Rua+Ant%C3%B4nio+Miguel+Cerqueira+Neto+627+S%C3%A3o+Pedro+Ribeir%C3%A3o+das+Neves+MG",
     mapsRecepcao: "https://maps.google.com/?q=Bistro+The+House+R.+Jos%C3%A9+Bonif%C3%A1cio+de+Oliveira+348+Veneza+Ribeir%C3%A3o+das+Neves+MG",
 };
@@ -20,32 +20,55 @@ document.addEventListener('DOMContentLoaded', () => {
     initIntro();
     initLinks();
     initCountdown();
-    initScrollAnimations();
+    initAnimations();
 });
 
-// TELA DE ABERTURA
+// TELA DE ABERTURA — envelope fecha/abre com GSAP
 function initIntro() {
     const intro = document.getElementById('intro-screen');
     if (!intro) return;
 
-    const open = () => {
-        intro.classList.add('hidden');
-        document.body.style.overflow = '';
+    const fechado = document.getElementById('env-fechado');
+    const aberto = document.getElementById('env-aberto');
+    const hint = document.getElementById('intro-hint');
+    const music = document.getElementById('bg-music');
 
-        // música de fundo começa junto com a abertura do convite
-        const music = document.getElementById('bg-music');
-        if (music) {
-            music.volume = 0.6;
-            music.play().catch(() => {});
-        }
+    let opened = false;
+
+    const startMusic = () => {
+        if (!music) return;
+        music.volume = 0.6;
+        music.play().catch(() => {});
     };
-    intro.addEventListener('click', open);
 
-    if (location.hash === '#aberto') {
-        document.body.classList.add('preview'); // usado só em testes de screenshot
-        open();
+    function open() {
+        if (opened) return;
+        opened = true;
+        startMusic();
+
+        if (typeof gsap !== 'undefined') {
+            gsap.timeline({
+                onComplete: () => {
+                    intro.style.display = 'none';
+                    document.body.style.overflow = '';
+                }
+            })
+            .to(hint, { autoAlpha: 0, duration: .4 })
+            .to(fechado, { scale: 1.08, autoAlpha: 0, duration: 1, ease: 'power2.inOut' }, '<')
+            .fromTo(aberto,
+                { scale: .88, autoAlpha: 0 },
+                { scale: 1, autoAlpha: 1, duration: 1.1, ease: 'power2.out' }, '-=.45')
+            .to({}, { duration: 1.1 }) // pausa curtindo o envelope aberto
+            .to(intro, { autoAlpha: 0, scale: 1.06, duration: .9, ease: 'power2.inOut' });
+        } else {
+            // sem GSAP: esconde direto
+            intro.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
     }
-    else document.body.style.overflow = 'hidden'; // trava o scroll até abrir
+
+    intro.addEventListener('click', open);
+    document.body.style.overflow = 'hidden'; // trava o scroll até abrir
 }
 
 // LINKS DE MAPA E RSVP
@@ -104,14 +127,82 @@ function initCountdown() {
     const interval = setInterval(updateTimer, 1000);
 }
 
-// ANIMAÇÕES DE SCROLL (fade-up ao entrar na tela)
-function initScrollAnimations() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) entry.target.classList.add('in-view');
-            else entry.target.classList.remove('in-view');
-        });
-    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+// ANIMAÇÕES — GSAP + ScrollTrigger (com fallback via IntersectionObserver)
+function initAnimations() {
+    const isPreview = location.hash === '#aberto';
 
-    document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+    if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+        gsap.registerPlugin(ScrollTrigger);
+
+        if (isPreview) document.body.classList.add('preview');
+
+        // PARALLAXE suave nas artes dos quadros
+        document.querySelectorAll('.frame-img[data-parallax]').forEach(img => {
+            gsap.fromTo(img,
+                { yPercent: -3.5, scale: 1.09 },
+                {
+                    yPercent: 3.5,
+                    scale: 1.09,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: img.closest('section'),
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: true
+                    }
+                });
+        });
+
+        // ENTRADA dos conteúdos sobre os quadros e dos cartões
+        const reveals = [
+            ...document.querySelectorAll('.frame-content'),
+            ...document.querySelectorAll('.card-elegant'),
+            ...document.querySelectorAll('.section-rsvp'),
+            document.getElementById('rodape')
+        ].filter(Boolean);
+
+        reveals.forEach(el => {
+            gsap.set(el, { y: 48, autoAlpha: 0 });
+            ScrollTrigger.create({
+                trigger: el,
+                start: 'top 88%',
+                once: true,
+                onEnter: () => gsap.to(el, { y: 0, autoAlpha: 1, duration: 1, ease: 'power2.out' })
+            });
+        });
+
+        // Blocos da contagem regressiva entram em cascata
+        const blocks = document.querySelectorAll('#countdown .time-block');
+        if (blocks.length) {
+            gsap.set(blocks, { y: 30, autoAlpha: 0 });
+            ScrollTrigger.create({
+                trigger: '#countdown',
+                start: 'top 88%',
+                once: true,
+                onEnter: () => gsap.to(blocks, { y: 0, autoAlpha: 1, stagger: .12, duration: .7, ease: 'power2.out' })
+            });
+        }
+
+        // recalcula posições quando as artes terminam de carregar
+        window.addEventListener('load', () => ScrollTrigger.refresh());
+    } else {
+        // Fallback sem GSAP: fade simples ao entrar na tela
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                entry.target.style.transition = 'opacity 1s ease, transform 1s ease';
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'none';
+                }
+            });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+
+        document.querySelectorAll('.frame-content, .card-elegant, .section-rsvp').forEach(el => {
+            el.style.opacity = 0;
+            el.style.transform = 'translateY(28px)';
+            observer.observe(el);
+        });
+
+        if (isPreview) document.body.classList.add('preview');
+    }
 }
