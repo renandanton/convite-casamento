@@ -4,8 +4,9 @@
 const config = {
     weddingDate: "2026-12-19T09:30:00-03:00", // data e hora da cerimônia
 
-    // WhatsApp para confirmação de presença (DDD + número, só dígitos)
-    whatsappNumber: "", // ex: "5537999999999" — deixe "" para o botão sair do site
+    // WhatsApp para confirmação de presença
+    whatsappNumber: "",      // número direto (ex: "5537999999999") — usado se não houver grupo
+    whatsappGroup: "https://chat.whatsapp.com/HTfcQe2wArv1tWdS3onMoZ", // link do grupo dos convidados
     rsvpMessage: "Olá! Vamos confirmar nossa presença no casamento de Bárbara & Renan! 🤍",
 
     // Links do Google Maps
@@ -81,11 +82,15 @@ function initLinks() {
 
     const rsvp = document.getElementById('rsvp-btn');
     if (rsvp) {
-        if (config.whatsappNumber) {
+        if (config.whatsappGroup) {
+            // cai direto no grupo do WhatsApp
+            rsvp.href = config.whatsappGroup;
+            rsvp.target = '_blank';
+        } else if (config.whatsappNumber) {
             rsvp.href = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(config.rsvpMessage)}`;
             rsvp.target = '_blank';
         } else {
-            rsvp.style.display = 'none'; // sem número configurado, esconde o botão
+            rsvp.style.display = 'none'; // sem nada configurado, esconde o botão
         }
     }
 }
