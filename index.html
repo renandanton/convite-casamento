@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bárbara &amp; Renan | Casamento</title>
+    <meta name="description" content="Junte-se a nós para celebrar o casamento de Bárbara e Renan — 19 de dezembro de 2026.">
+
+    <!-- Open Graph (preview bonito ao enviar o link no WhatsApp) -->
+    <meta property="og:title" content="Bárbara & Renan | Casamento">
+    <meta property="og:description" content="19.12.2026 — Ribeirão das Neves · MG">
+    <meta property="og:type" content="website">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <audio id="bg-music" src="assets/audio/golden-hour.mp3" loop preload="auto"></audio>
+
+    <!-- TELA DE ABERTURA (estilo "toque para abrir") -->
+    <div class="intro-screen" id="intro-screen">
+        <div class="intro-content">
+            <span class="intro-pre">nós vamos casar</span>
+            <h1 class="intro-monogram">B <span>&amp;</span> R</h1>
+            <svg class="orn-divider" viewBox="0 0 240 24" aria-hidden="true">
+                <path d="M10 12 H96 M144 12 H230" stroke="currentColor" stroke-width="1" fill="none"/>
+                <path d="M120 4 L128 12 L120 20 L112 12 Z" fill="currentColor"/>
+                <path d="M96 12 C100 8 104 8 108 12 M132 12 C136 8 140 8 144 12 M96 12 C100 16 104 16 108 12 M132 12 C136 16 140 16 144 12" stroke="currentColor" stroke-width="1" fill="none"/>
+            </svg>
+            <span class="intro-date">19 · 12 · 2026</span>
+            <span class="intro-hint">toque para abrir</span>
+        </div>
+    </div>
+
+    <div class="site-wrapper">
+
+        <!-- HERO — CONVITE PRINCIPAL -->
+        <section class="section-hero fade-up">
+            <svg class="corner corner-tl" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M4 96 C4 40 40 4 96 4 M4 60 C30 56 56 30 60 4 M20 96 C20 60 60 20 96 20"
+                      stroke="currentColor" stroke-width="1" fill="none"/>
+            </svg>
+            <svg class="corner corner-br" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M4 96 C4 40 40 4 96 4 M4 60 C30 56 56 30 60 4 M20 96 C20 60 60 20 96 20"
+                      stroke="currentColor" stroke-width="1" fill="none"/>
+            </svg>
+
+            <p class="hero-kicker">Convite de Casamento</p>
+
+            <h1 class="hero-names">
+                <span>Bárbara</span>
+                <span class="hero-amp">&amp;</span>
+                <span>Renan</span>
+            </h1>
+
+            <svg class="orn-divider" viewBox="0 0 240 24" aria-hidden="true">
+                <path d="M10 12 H96 M144 12 H230" stroke="currentColor" stroke-width="1" fill="none"/>
+                <path d="M120 4 L128 12 L120 20 L112 12 Z" fill="currentColor"/>
+                <path d="M96 12 C100 8 104 8 108 12 M132 12 C136 8 140 8 144 12 M96 12 C100 16 104 16 108 12 M132 12 C136 16 140 16 144 12" stroke="currentColor" stroke-width="1" fill="none"/>
+            </svg>
+
+            <p class="hero-date">19 de dezembro de 2026</p>
+            <p class="hero-place">Ribeirão das Neves · Minas Gerais</p>
+        </section>
+
+        <!-- CONTAGEM REGRESSIVA -->
+        <section class="section-countdown fade-up">
+            <h2 class="script-title">Contagem Regressiva</h2>
+            <div class="countdown-timer" id="countdown">
+                <div class="time-block">
+                    <span class="time-val" id="days">000</span>
+                    <span class="time-label">Dias</span>
+                </div>
+                <span class="colon">:</span>
+                <div class="time-block">
+                    <span class="time-val" id="hours">00</span>
+                    <span class="time-label">Horas</span>
+                </div>
+                <span class="colon">:</span>
+                <div class="time-block">
+                    <span class="time-val" id="minutes">00</span>
+                    <span class="time-label">Minutos</span>
+                </div>
+                <span class="colon">:</span>
+                <div class="time-block">
+                    <span class="time-val" id="seconds">00</span>
+                    <span class="time-label">Segundos</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- NOSSA PROGRAMAÇÃO -->
+        <section class="section-schedule fade-up">
+            <h2 class="script-title">Nossa Programação</h2>
+            <ul class="timeline">
+                <li>
+                    <span class="time">09h30</span>
+                    <span class="dot"></span>
+                    <span class="event-details">
+                        <strong>Cerimônia Civil</strong>
+                        <em>Cartório Civil</em>
+                    </span>
+                </li>
+                <li>
+                    <span class="time">11h00</span>
+                    <span class="dot"></span>
+                    <span class="event-details">
+                        <strong>Celebração &amp; Comemoração</strong>
+                        <em>Bistrô The House</em>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- LOCAL DA CERIMÔNIA -->
+        <section class="section-place fade-up">
+            <div class="card-elegant">
+                <svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                    <path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/>
+                    <circle cx="12" cy="10" r="2.6"/>
+                </svg>
+                <h3 class="card-title">Local da Cerimônia</h3>
+                <p class="place-name">Cartório Civil</p>
+                <p class="text-body">
+                    Rua Antônio Miguel Cerqueira Neto, 627<br>
+                    São Pedro · Ribeirão das Neves – MG<br>
+                    CEP 33805-470
+                </p>
+                <a class="btn-primary" id="map-btn-cerimonia" target="_blank" rel="noopener">Ver no Mapa</a>
+            </div>
+        </section>
+
+        <!-- LOCAL DA RECEPÇÃO -->
+        <section class="section-place fade-up">
+            <div class="card-elegant">
+                <svg class="icon-line" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                    <path d="M8 3h8M9 3v5a3 3 0 0 0 6 0V3M12 11v10M7 21h10"/>
+                </svg>
+                <h3 class="card-title">Local da Recepção</h3>
+                <p class="place-name">Bistrô The House</p>
+                <p class="text-body">
+                    R. José Bonifácio de Oliveira, 348<br>
+                    Veneza · Ribeirão das Neves – MG<br>
+                    CEP 33820-030
+                </p>
+                <a class="btn-primary" id="map-btn-recepcao" target="_blank" rel="noopener">Ver no Mapa</a>
+            </div>
+        </section>
+
+        <!-- CONFIRMAÇÃO DE PRESENÇA -->
+        <section class="section-rsvp fade-up">
+            <h2 class="script-title">Confirme sua Presença</h2>
+            <p class="text-body">Sua presença é o nosso maior presente.<br>Ficamos felizes em celebrar com vocês!</p>
+            <a class="btn-primary" id="rsvp-btn" target="_blank" rel="noopener">Confirmar Presença</a>
+        </section>
+
+        <!-- RODAPÉ -->
+        <footer class="footer">
+            <h2 class="footer-names">Bárbara &amp; Renan</h2>
+            <span class="footer-date">19 · 12 · 2026</span>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
