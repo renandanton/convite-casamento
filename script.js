@@ -125,7 +125,7 @@ function initCountdown() {
         const distance = targetDate - Date.now();
 
         if (distance <= 0) {
-            daysEl.innerText = "000";
+            daysEl.innerText = "00";
             hoursEl.innerText = "00";
             minutesEl.innerText = "00";
             secondsEl.innerText = "00";
@@ -138,7 +138,7 @@ function initCountdown() {
         const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-        daysEl.innerText = days.toString().padStart(3, '0');
+        daysEl.innerText = days.toString().padStart(2, '0');
         hoursEl.innerText = hours.toString().padStart(2, '0');
         minutesEl.innerText = minutes.toString().padStart(2, '0');
         secondsEl.innerText = seconds.toString().padStart(2, '0');
