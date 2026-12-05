@@ -65,6 +65,21 @@ function initIntro() {
         showScrollHint();
     };
 
+    // pausa com o cartão "Convite Especial" antes de revelar o convite
+    const splashAberto = () => {
+        if (gsapAnim) {
+            gsap.timeline()
+                .fromTo(aberto, { autoAlpha: 0, scale: .94 },
+                    { autoAlpha: 1, scale: 1, duration: .6, ease: 'power2.out' })
+                .to({}, { duration: 1.2 }) // tempo curtindo o cartão
+                .call(closeIntro);
+        } else {
+            aberto.style.transition = 'opacity .5s ease';
+            aberto.style.opacity = '1';
+            setTimeout(closeIntro, 1500);
+        }
+    };
+
     // fim da abertura: some a tela do envelope e revela o convite
     const closeIntro = () => {
         if (gsapAnim) {
@@ -151,23 +166,13 @@ function initIntro() {
 
     // eventos do vídeo
     if (video) {
-        video.addEventListener('ended', closeIntro, { once: true });
+        video.addEventListener('ended', splashAberto, { once: true });
         video.addEventListener('error', fallbackAberto, { once: true });
     }
 
     // teste: http://.../?auto abre sozinho após meio segundo
     if (new URLSearchParams(location.search).has('auto')) {
         setTimeout(() => intro.click(), 500);
-        setTimeout(() => {
-            const info = el => { const s = getComputedStyle(el); return s.opacity + '/' + s.visibility; };
-            document.title = JSON.stringify({
-                hint: info(hint),
-                fechado: info(fechado),
-                video: info(video),
-                ct: video && video.currentTime,
-                revealed: revealed ? 'sim' : 'nao'
-            });
-        }, 2500);
     }
 }
 

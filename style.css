@@ -58,7 +58,7 @@ section { padding: 4rem 1.5rem; position: relative; }
     object-fit: cover;
 }
 
-#env-aberto { opacity: 0; }
+#env-aberto { opacity: 0; z-index: 3; /* aparece por cima do vídeo, como pausa final da abertura */ }
 
 /* vídeo do envelope abrindo */
 .env-bg-blur {
