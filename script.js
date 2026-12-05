@@ -38,6 +38,8 @@ function initIntro() {
 
     let opened = false;
 
+    const gsapAnim = typeof gsap !== 'undefined';
+
     const startMusic = () => {
         if (!music) return;
         music.volume = 0.6;
@@ -63,74 +65,98 @@ function initIntro() {
         showScrollHint();
     };
 
+    // fim da abertura: some a tela do envelope e revela o convite
+    const closeIntro = () => {
+        if (gsapAnim) {
+            gsap.to(intro, { autoAlpha: 0, duration: .9, ease: 'power2.inOut',
+                onComplete: () => { intro.style.display = 'none'; finishIntro(); }
+            });
+        } else {
+            intro.style.transition = 'opacity .9s ease';
+            intro.style.opacity = '0';
+            setTimeout(() => { intro.style.display = 'none'; finishIntro(); }, 900);
+        }
+    };
+
+    // troca o envelope parado pelo vídeo abrindo
+    let revealed = false;
+    const revealVideos = () => {
+        if (revealed) return;
+        revealed = true;
+        hint.style.animation = 'none'; // a animação CSS competiria com o fade do GSAP
+        if (gsapAnim) {
+            gsap.timeline()
+                .to(hint, { autoAlpha: 0, duration: .35 })
+                .to(fechado, { scale: 1.06, autoAlpha: 0, duration: .6, ease: 'power2.inOut' }, '<')
+                .to([videoBg, video], { autoAlpha: 1, duration: .5, ease: 'power1.out' }, '<.15');
+        } else {
+            hint.style.opacity = '0';
+            fechado.style.opacity = '0';
+            videoBg.style.opacity = '1';
+            video.style.opacity = '1';
+        }
+        video.currentTime = 0;
+        video.play().catch(() => {});
+        if (videoBg) videoBg.play().catch(() => {});
+    };
+
+    // fallback se o vídeo não carregar: imagem do envelope aberto
+    const fallbackAberto = () => {
+        if (revealed) return;
+        revealed = true;
+        hint.style.animation = 'none';
+        if (gsapAnim) {
+            gsap.timeline()
+                .to(hint, { autoAlpha: 0, duration: .35 })
+                .to(fechado, { autoAlpha: 0, duration: .5 }, '<')
+                .fromTo(aberto, { scale: .88, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, '-=.2')
+                .to({}, { duration: .8 })
+                .call(closeIntro);
+        } else {
+            fechado.style.opacity = '0';
+            aberto.style.opacity = '1';
+            setTimeout(closeIntro, 1200);
+        }
+    };
+
+    // o vídeo só começa quando o usuário clica
+    const tryReveal = () => {
+        if (revealed || !video) return;
+        if (video.readyState >= 2) revealVideos();
+        else video.addEventListener('canplay', revealVideos, { once: true });
+    };
+
     function open() {
         if (opened) return;
         opened = true;
         startMusic();
-
-        // fim da abertura: some a tela do envelope e revela o convite
-        const closeIntro = () => {
-            if (typeof gsap !== 'undefined') {
-                gsap.to(intro, { autoAlpha: 0, duration: .9, ease: 'power2.inOut',
-                    onComplete: () => { intro.style.display = 'none'; finishIntro(); }
-                });
-            } else {
-                intro.style.transition = 'opacity .9s ease';
-                intro.style.opacity = '0';
-                setTimeout(() => { intro.style.display = 'none'; finishIntro(); }, 900);
-            }
-        };
-
-        const gsapAnim = typeof gsap !== 'undefined';
-
-        const revealVideos = () => {
-            if (gsapAnim) {
-                gsap.timeline()
-                    .to(hint, { autoAlpha: 0, duration: .35 })
-                    .to(fechado, { scale: 1.06, autoAlpha: 0, duration: .6, ease: 'power2.inOut' }, '<')
-                    .to([videoBg, video], { autoAlpha: 1, duration: .5, ease: 'power1.out' }, '<.15');
-            } else {
-                hint.style.opacity = '0';
-                fechado.style.transition = 'opacity .6s ease';
-                aberto.style.transition = 'opacity .6s ease';
-                videoBg.style.transition = 'opacity .6s ease';
-                video.style.transition = 'opacity .6s ease';
-                fechado.style.opacity = '0';
-                videoBg.style.opacity = '1';
-                video.style.opacity = '1';
-            }
-            if (video) { video.currentTime = 0; video.play().catch(() => {}); }
-            if (videoBg) videoBg.play().catch(() => {});
-        };
-
-        // fallback se o vídeo não carregar: imagem do envelope aberto
-        const fallbackAberto = () => {
-            if (gsapAnim) {
-                gsap.timeline()
-                    .to(hint, { autoAlpha: 0, duration: .35 })
-                    .to(fechado, { autoAlpha: 0, duration: .5 }, '<')
-                    .fromTo(aberto, { scale: .88, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, '-=.2')
-                    .to({}, { duration: .8 })
-                    .call(closeIntro);
-            } else {
-                fechado.style.opacity = '0';
-                aberto.style.opacity = '1';
-                setTimeout(closeIntro, 1200);
-            }
-        };
-
-        if (video) {
-            video.addEventListener('ended', closeIntro, { once: true });
-            video.addEventListener('error', fallbackAberto, { once: true });
-            if (video.readyState >= 2) revealVideos();
-            else video.addEventListener('canplay', revealVideos, { once: true });
-        } else {
-            fallbackAberto();
-        }
+        if (video) tryReveal();
+        else fallbackAberto();
     }
 
     intro.addEventListener('click', open);
     document.body.style.overflow = 'hidden'; // trava o scroll até abrir
+
+    // eventos do vídeo
+    if (video) {
+        video.addEventListener('ended', closeIntro, { once: true });
+        video.addEventListener('error', fallbackAberto, { once: true });
+    }
+
+    // teste: http://.../?auto abre sozinho após meio segundo
+    if (new URLSearchParams(location.search).has('auto')) {
+        setTimeout(() => intro.click(), 500);
+        setTimeout(() => {
+            const info = el => { const s = getComputedStyle(el); return s.opacity + '/' + s.visibility; };
+            document.title = JSON.stringify({
+                hint: info(hint),
+                fechado: info(fechado),
+                video: info(video),
+                ct: video && video.currentTime,
+                revealed: revealed ? 'sim' : 'nao'
+            });
+        }, 2500);
+    }
 }
 
 // LINKS DE MAPA E RSVP
