@@ -95,7 +95,9 @@ function initIntro() {
             videoBg.style.opacity = '1';
             video.style.opacity = '1';
         }
-        video.currentTime = 0;
+        try {
+            if (video.readyState > 0) video.currentTime = 0;
+        } catch (e) { /* alguns iPhones reclamam de seek sem dados */ }
         video.play().catch(() => {});
         if (videoBg) videoBg.play().catch(() => {});
     };
@@ -122,8 +124,18 @@ function initIntro() {
     // o vídeo só começa quando o usuário clica
     const tryReveal = () => {
         if (revealed || !video) return;
-        if (video.readyState >= 2) revealVideos();
-        else video.addEventListener('canplay', revealVideos, { once: true });
+        // iPhone em modo economia de energia ignora o preload:
+        // chamamos play() no gesto para forçar o carregamento imediato
+        if (video.readyState >= 2) { revealVideos(); return; }
+        video.load();
+        const p = video.play(); // resolve quando conseguir tocar
+        if (p && typeof p.then === 'function') {
+            p.then(revealVideos).catch(() => {
+                video.addEventListener('canplay', revealVideos, { once: true });
+            });
+        } else {
+            video.addEventListener('canplay', revealVideos, { once: true });
+        }
     };
 
     function open() {
