@@ -266,7 +266,6 @@ function initAnimations() {
         const reveals = [
             ...document.querySelectorAll('.frame-content'),
             ...document.querySelectorAll('.card-elegant'),
-            ...document.querySelectorAll('.presents-paper'),
             ...document.querySelectorAll('.section-rsvp'),
             document.getElementById('rodape')
         ].filter(Boolean);
