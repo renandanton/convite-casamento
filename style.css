@@ -372,9 +372,13 @@ section { padding: 4rem 1.5rem; position: relative; }
 
 .art-crop { position: relative; overflow: hidden; width: 100%; }
 .art-crop .frame-img { position: absolute; left: 0; transform: none; }
-.art-crop-top { aspect-ratio: 1024 / 600; }
+.art-crop-top { aspect-ratio: 1024 / 470; }
 .art-crop-bottom { aspect-ratio: 1024 / 560; }
 .art-crop-bottom .frame-img { top: -174.3%; }
+
+.presents-heading {
+    margin-bottom: 1.2rem;
+}
 
 .presents-paper {
     background: #FBECDA;
