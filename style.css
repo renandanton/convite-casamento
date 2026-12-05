@@ -367,27 +367,25 @@ section { padding: 4rem 1.5rem; position: relative; }
 .btn-primary:hover { background-color: var(--color-brown-medium); transform: translateY(-2px); }
 .btn-sm { padding: 10px 24px; font-size: .78rem; margin-top: 1.1rem; }
 
-/* O AMOR QUE SE MULTIPLICA */
+/* O AMOR QUE SE MULTIPLICA — arte "esticada" com o texto dentro */
 .section-presents { padding: 0 0 3rem; }
 
-.presents-letter {
-    width: 84%;
-    max-width: 500px;
-    margin: -9% auto 0;
-    position: relative;
-    z-index: 6;
-    background: rgba(253, 249, 241, .97);
-    border: 1px solid rgba(164, 122, 69, .35);
-    border-radius: 16px;
-    padding: 1.9rem 1.5rem 2.1rem;
-    box-shadow: var(--shadow-soft);
+.art-crop { position: relative; overflow: hidden; width: 100%; }
+.art-crop .frame-img { position: absolute; left: 0; transform: none; }
+.art-crop-top { aspect-ratio: 1024 / 600; }
+.art-crop-bottom { aspect-ratio: 1024 / 560; }
+.art-crop-bottom .frame-img { top: -174.3%; }
+
+.presents-paper {
+    background: #FBECDA;
+    padding: 1.4rem 2.2rem 1.8rem;
 }
 
 .presents-letter p {
-    font-size: .88rem;
+    font-size: .82rem;
     color: var(--text-main);
     text-align: center;
-    margin-bottom: .95rem;
+    margin-bottom: .85rem;
 }
 .presents-letter p:last-child { margin-bottom: 0; }
 
