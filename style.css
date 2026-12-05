@@ -77,6 +77,11 @@ section { padding: 4rem 1.5rem; position: relative; }
     opacity: 0;
 }
 
+/* em celular na vertical o vídeo preenche a tela toda */
+@media (orientation: portrait) {
+    .env-video { object-fit: cover; }
+}
+
 .intro-hint {
     position: absolute;
     bottom: 6%;
