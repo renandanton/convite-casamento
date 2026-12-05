@@ -386,10 +386,10 @@ section { padding: 4rem 1.5rem; position: relative; }
 }
 
 .presents-letter p {
-    font-size: .82rem;
+    font-size: .97rem;
     color: var(--text-main);
     text-align: center;
-    margin-bottom: .85rem;
+    margin-bottom: .95rem;
 }
 .presents-letter p:last-child { margin-bottom: 0; }
 
