@@ -60,6 +60,22 @@ section { padding: 4rem 1.5rem; position: relative; }
 
 #env-aberto { opacity: 0; }
 
+/* vídeo do envelope abrindo */
+.env-bg-blur {
+    z-index: 1;
+    filter: blur(18px);
+    transform: scale(1.08); /* esconde as bordas do desfoque */
+}
+.env-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* nada do vídeo fica escondido */
+    z-index: 2;
+    opacity: 0;
+}
+
 .intro-hint {
     position: absolute;
     bottom: 6%;

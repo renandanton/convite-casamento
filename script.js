@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initAnimations();
 });
 
-// TELA DE ABERTURA — envelope fecha/abre com GSAP
+// TELA DE ABERTURA — envelope fecha/abre com vídeo + GSAP
 function initIntro() {
     const intro = document.getElementById('intro-screen');
     if (!intro) return;
@@ -32,6 +32,8 @@ function initIntro() {
     const fechado = document.getElementById('env-fechado');
     const aberto = document.getElementById('env-aberto');
     const hint = document.getElementById('intro-hint');
+    const video = document.getElementById('env-video');
+    const videoBg = document.getElementById('env-bg');
     const music = document.getElementById('bg-music');
 
     let opened = false;
@@ -44,16 +46,21 @@ function initIntro() {
 
     // dica sutil de "arraste para baixo" depois que o convite abre
     const showScrollHint = () => {
-        const hint = document.getElementById('scroll-hint');
-        if (!hint || document.body.classList.contains('preview')) return;
-        hint.classList.add('show');
+        const h = document.getElementById('scroll-hint');
+        if (!h || document.body.classList.contains('preview')) return;
+        h.classList.add('show');
         const hideOnScroll = () => {
             if (window.scrollY > window.innerHeight * .5) {
-                hint.classList.remove('show');
+                h.classList.remove('show');
                 window.removeEventListener('scroll', hideOnScroll);
             }
         };
         window.addEventListener('scroll', hideOnScroll, { passive: true });
+    };
+
+    const finishIntro = () => {
+        document.body.style.overflow = '';
+        showScrollHint();
     };
 
     function open() {
@@ -61,26 +68,64 @@ function initIntro() {
         opened = true;
         startMusic();
 
-        if (typeof gsap !== 'undefined') {
-            gsap.timeline({
-                onComplete: () => {
-                    intro.style.display = 'none';
-                    document.body.style.overflow = '';
-                }
-            })
-            .to(hint, { autoAlpha: 0, duration: .4 })
-            .to(fechado, { scale: 1.08, autoAlpha: 0, duration: 1, ease: 'power2.inOut' }, '<')
-            .fromTo(aberto,
-                { scale: .88, autoAlpha: 0 },
-                { scale: 1, autoAlpha: 1, duration: 1.1, ease: 'power2.out' }, '-=.45')
-            .to({}, { duration: 1.1 }) // pausa curtindo o envelope aberto
-            .to(intro, { autoAlpha: 0, scale: 1.06, duration: .9, ease: 'power2.inOut' })
-            .add(showScrollHint); // chama a dica ao final da abertura
+        // fim da abertura: some a tela do envelope e revela o convite
+        const closeIntro = () => {
+            if (typeof gsap !== 'undefined') {
+                gsap.to(intro, { autoAlpha: 0, duration: .9, ease: 'power2.inOut',
+                    onComplete: () => { intro.style.display = 'none'; finishIntro(); }
+                });
+            } else {
+                intro.style.transition = 'opacity .9s ease';
+                intro.style.opacity = '0';
+                setTimeout(() => { intro.style.display = 'none'; finishIntro(); }, 900);
+            }
+        };
+
+        const gsapAnim = typeof gsap !== 'undefined';
+
+        const revealVideos = () => {
+            if (gsapAnim) {
+                gsap.timeline()
+                    .to(hint, { autoAlpha: 0, duration: .35 })
+                    .to(fechado, { scale: 1.06, autoAlpha: 0, duration: .6, ease: 'power2.inOut' }, '<')
+                    .to([videoBg, video], { autoAlpha: 1, duration: .5, ease: 'power1.out' }, '<.15');
+            } else {
+                hint.style.opacity = '0';
+                fechado.style.transition = 'opacity .6s ease';
+                aberto.style.transition = 'opacity .6s ease';
+                videoBg.style.transition = 'opacity .6s ease';
+                video.style.transition = 'opacity .6s ease';
+                fechado.style.opacity = '0';
+                videoBg.style.opacity = '1';
+                video.style.opacity = '1';
+            }
+            if (video) { video.currentTime = 0; video.play().catch(() => {}); }
+            if (videoBg) videoBg.play().catch(() => {});
+        };
+
+        // fallback se o vídeo não carregar: imagem do envelope aberto
+        const fallbackAberto = () => {
+            if (gsapAnim) {
+                gsap.timeline()
+                    .to(hint, { autoAlpha: 0, duration: .35 })
+                    .to(fechado, { autoAlpha: 0, duration: .5 }, '<')
+                    .fromTo(aberto, { scale: .88, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, '-=.2')
+                    .to({}, { duration: .8 })
+                    .call(closeIntro);
+            } else {
+                fechado.style.opacity = '0';
+                aberto.style.opacity = '1';
+                setTimeout(closeIntro, 1200);
+            }
+        };
+
+        if (video) {
+            video.addEventListener('ended', closeIntro, { once: true });
+            video.addEventListener('error', fallbackAberto, { once: true });
+            if (video.readyState >= 2) revealVideos();
+            else video.addEventListener('canplay', revealVideos, { once: true });
         } else {
-            // sem GSAP: esconde direto
-            intro.classList.add('hidden');
-            document.body.style.overflow = '';
-            setTimeout(showScrollHint, 500);
+            fallbackAberto();
         }
     }
 
